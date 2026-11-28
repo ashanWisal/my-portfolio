@@ -14,6 +14,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { toast } from "react-toastify";
 import { experience, faqs, process, profile, services, skillGroups, stats } from "@/data/portfolio";
 import { Counter, EASE, Magnetic, Reveal, SpotlightCard } from "./motion";
 
@@ -292,6 +293,27 @@ export function Contact() {
 
     if (web3formsKey) {
       setStatus("sending");
+      const firstName = String(data.get("name") ?? "").trim().split(/\s+/)[0];
+      const toastId = toast.loading("Sending your message…");
+      const fail = () =>
+        toast.update(toastId, {
+          render: (
+            <div>
+              <p className="font-semibold">Message not sent</p>
+              <p className="mt-0.5 text-sm text-muted">
+                Something went wrong. Please email me at{" "}
+                <a href={`mailto:${profile.email}`} className="text-accent underline">
+                  {profile.email}
+                </a>
+                .
+              </p>
+            </div>
+          ),
+          type: "error",
+          isLoading: false,
+          autoClose: 8000,
+          closeButton: true,
+        });
       try {
         const res = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
@@ -311,9 +333,26 @@ export function Contact() {
         const json = (await res.json().catch(() => ({}))) as { success?: boolean };
         const ok = res.ok && json.success !== false;
         setStatus(ok ? "sent" : "error");
-        if (ok) form.reset();
+        if (ok) {
+          form.reset();
+          toast.update(toastId, {
+            render: (
+              <div>
+                <p className="font-semibold">{firstName ? `Thanks, ${firstName}! Message sent.` : "Message sent!"}</p>
+                <p className="mt-0.5 text-sm text-muted">I'll get back to you within one working day.</p>
+              </div>
+            ),
+            type: "success",
+            isLoading: false,
+            autoClose: 6000,
+            closeButton: true,
+          });
+        } else {
+          fail();
+        }
       } catch {
         setStatus("error");
+        fail();
       }
       return;
     }
@@ -463,7 +502,7 @@ export function Contact() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 font-semibold text-accent-fg disabled:opacity-60 sm:w-auto"
+                  className="group inline-flex w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-7 py-3.5 font-semibold text-accent-fg disabled:opacity-60 sm:w-auto"
                 >
                   {status === "sending" ? "Sending…" : "Send message"}
                   <Send size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

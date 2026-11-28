@@ -251,6 +251,46 @@ h1, h2, h3 {
   .stage-back, .stage-front, .stage-solo, .stage-phone { transition: none; }
 }
 
+/* ---------- react-toastify, themed with the site palette (follows dark/light) ---------- */
+:root {
+  --toastify-color-dark: var(--surface);
+  --toastify-text-color-dark: var(--fg);
+  --toastify-color-success: var(--accent);
+  --toastify-color-error: #ef4444;
+  --toastify-icon-color-success: var(--accent);
+  --toastify-icon-color-error: #ef4444;
+  --toastify-color-progress-dark: var(--accent);
+  --toastify-color-progress-success: var(--accent);
+  --toastify-color-progress-error: #ef4444;
+  --toastify-font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --toastify-toast-bd-radius: 16px;
+  /* sit just below the fixed 64px header */
+  --toastify-toast-top: 80px;
+}
+.Toastify__toast {
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.5);
+}
+.Toastify__close-button { color: var(--muted); opacity: 1; }
+
+/* Slow slide down from the top, then slide back up and fade out */
+.toast-slide-in { animation: toast-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.toast-slide-out { animation: toast-out 0.6s cubic-bezier(0.7, 0, 0.84, 0) both; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-140%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-120%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-slide-in { animation: toast-fade-in 0.2s ease both; }
+  .toast-slide-out { animation: toast-fade-out 0.2s ease both; }
+  @keyframes toast-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes toast-fade-out { from { opacity: 1; } to { opacity: 0; } }
+}
+
 .input {
   width: 100%;
   background: var(--surface-2);
