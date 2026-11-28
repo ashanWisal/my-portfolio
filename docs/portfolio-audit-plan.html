@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio Audit Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0f0ec; --border: #e3e3de;
+    --text: #17171a; --muted: #5d5d66; --accent: #2563eb; --accent-soft: rgba(37,99,235,.1);
+    --red: #dc2626; --red-soft: rgba(220,38,38,.1); --amber: #b45309; --amber-soft: rgba(217,119,6,.12);
+    --green: #15803d; --green-soft: rgba(22,163,74,.12); --code-bg: #16161a; --code-text: #e6e6ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0d0f; --surface: #16161a; --surface-2: #1d1d22; --border: #2a2a31;
+      --text: #f2f2f4; --muted: #a0a0ab; --accent: #60a5fa; --accent-soft: rgba(96,165,250,.12);
+      --red: #f87171; --red-soft: rgba(248,113,113,.12); --amber: #fbbf24; --amber-soft: rgba(251,191,36,.12);
+      --green: #4ade80; --green-soft: rgba(74,222,128,.12); --code-bg: #0a0a0c; --code-text: #e6e6ea;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d0d0f; --surface: #16161a; --surface-2: #1d1d22; --border: #2a2a31;
+    --text: #f2f2f4; --muted: #a0a0ab; --accent: #60a5fa; --accent-soft: rgba(96,165,250,.12);
+    --red: #f87171; --red-soft: rgba(248,113,113,.12); --amber: #fbbf24; --amber-soft: rgba(251,191,36,.12);
+    --green: #4ade80; --green-soft: rgba(74,222,128,.12); --code-bg: #0a0a0c; --code-text: #e6e6ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; line-height: 1.2; letter-spacing: -.02em; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
+  h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: .4rem; }
+  h3 { font-size: 1.1rem; margin-bottom: .35rem; }
+  p { color: var(--muted); }
+  a { color: var(--accent); }
+  code { font-family: "JetBrains Mono", monospace; font-size: .85em; background: var(--surface-2); padding: .1em .35em; border-radius: 4px; color: var(--text); }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 1rem 1.1rem; border-radius: 10px; overflow-x: auto; font-family: "JetBrains Mono", monospace; font-size: .8rem; line-height: 1.6; margin-top: .75rem; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+  #progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 50; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  @media (min-width: 640px) { .wrap { padding: 0 2rem; } }
+
+  header.hero { padding: 4.5rem 0 3rem; border-bottom: 1px solid var(--border); }
+  .eyebrow { font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; color: var(--accent); margin-bottom: 1rem; display: block; }
+  .lede { font-size: 1.1rem; max-width: 680px; margin-top: 1rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.5rem; font-size: .85rem; color: var(--muted); }
+
+  nav.toc { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  nav.toc .wrap { display: flex; gap: 1.25rem; overflow-x: auto; padding-top: .8rem; padding-bottom: .8rem; scrollbar-width: none; }
+  nav.toc a { white-space: nowrap; font-size: .85rem; color: var(--muted); text-decoration: none; font-weight: 500; }
+  nav.toc a:hover, nav.toc a.active { color: var(--text); }
+
+  section.block { padding: 3.5rem 0; border-bottom: 1px solid var(--border); }
+  .section-intro { max-width: 700px; margin-bottom: 2rem; }
+
+  .grid { display: grid; gap: 1rem; }
+  @media (min-width: 720px) { .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.35rem; }
+  .card p { font-size: .93rem; }
+  .card ul { margin: .5rem 0 0 1.1rem; color: var(--muted); font-size: .92rem; }
+  .card li { margin-bottom: .25rem; }
+
+  .score { display: flex; flex-direction: column; gap: .5rem; }
+  .score .num { font-family: "Space Grotesk"; font-size: 2rem; font-weight: 700; }
+  .score .num small { font-size: .95rem; color: var(--muted); font-weight: 500; }
+  .bar { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: 99px; background: var(--accent); width: 0; transition: width 1.2s cubic-bezier(.16,1,.3,1); }
+  .score.low .bar span { background: var(--red); } .score.mid .bar span { background: var(--amber); } .score.ok .bar span { background: var(--green); }
+  .score .label { font-size: .85rem; font-weight: 600; }
+
+  .issue { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; padding: 1.1rem 0; border-top: 1px solid var(--border); }
+  .issue:first-child { border-top: none; }
+  .issue h3 { margin: 0; font-size: 1rem; font-family: Inter; font-weight: 600; letter-spacing: 0; }
+  .issue p { font-size: .92rem; grid-column: 2; }
+  .issue .loc { grid-column: 2; font-size: .78rem; font-family: "JetBrains Mono", monospace; color: var(--muted); }
+  .pill { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .2rem .55rem; border-radius: 99px; height: fit-content; margin-top: .15rem; white-space: nowrap; }
+  .p-crit { background: var(--red-soft); color: var(--red); }
+  .p-high { background: var(--amber-soft); color: var(--amber); }
+  .p-med { background: var(--accent-soft); color: var(--accent); }
+  .p-low { background: var(--green-soft); color: var(--green); }
+
+  .compare { display: grid; gap: 1rem; }
+  @media (min-width: 720px) { .compare { grid-template-columns: 1fr 1fr; } }
+  .compare .card.before { border-left: 3px solid var(--red); }
+  .compare .card.after { border-left: 3px solid var(--green); }
+  .tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: block; margin-bottom: .5rem; }
+  .quote { font-family: "Space Grotesk"; font-size: 1.15rem; color: var(--text); line-height: 1.4; }
+
+  /* Sitemap */
+  .flow { display: flex; flex-direction: column; gap: .5rem; counter-reset: s; }
+  .flow-item { display: grid; grid-template-columns: 2.25rem 1fr auto; align-items: start; gap: .75rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .9rem 1rem; }
+  .flow-item::before { counter-increment: s; content: counter(s, decimal-leading-zero); font-family: "JetBrains Mono"; font-size: .8rem; color: var(--muted); padding-top: .15rem; }
+  .flow-item strong { display: block; font-size: .95rem; }
+  .flow-item span.d { font-size: .87rem; color: var(--muted); }
+  .flow-item .pill { align-self: start; }
+  @media (max-width: 520px) { .flow-item { grid-template-columns: 2rem 1fr; } .flow-item .pill { grid-column: 2; justify-self: start; } }
+
+  /* Demo shells */
+  .demo { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .demo-stage { min-height: 190px; display: grid; place-items: center; padding: 1.5rem; background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 70%), var(--surface-2); position: relative; overflow: hidden; }
+  .demo-body { padding: 1rem 1.2rem 1.2rem; }
+  .demo-body h3 { font-size: 1rem; }
+  .demo-body p { font-size: .88rem; }
+  .demo-body .where { font-size: .78rem; margin-top: .5rem; color: var(--muted); }
+  .replay { position: absolute; top: .6rem; right: .6rem; font-size: .72rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: .25rem .6rem; border-radius: 99px; cursor: pointer; font-family: inherit; }
+
+  /* 1 stagger headline */
+  .stagger { font-family: "Space Grotesk"; font-size: 1.7rem; font-weight: 700; text-align: center; line-height: 1.15; }
+  .stagger .w { display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .stagger .w > span { display: inline-block; transform: translateY(110%); }
+  .stagger.play .w > span { animation: rise .8s cubic-bezier(.16,1,.3,1) forwards; animation-delay: calc(var(--i) * 70ms); }
+  .stagger .accent { color: var(--accent); }
+  @keyframes rise { to { transform: translateY(0); } }
+
+  /* 2 spotlight card */
+  .spot { width: 100%; max-width: 260px; height: 140px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); position: relative; overflow: hidden; padding: 1rem; transition: transform .2s ease; transform-style: preserve-3d; }
+  .spot::before { content: ""; position: absolute; inset: 0; background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), var(--accent-soft), transparent 60%); opacity: 0; transition: opacity .3s; }
+  .spot:hover::before { opacity: 1; }
+  .spot strong { position: relative; display: block; font-family: "Space Grotesk"; }
+  .spot small { position: relative; color: var(--muted); font-size: .8rem; }
+
+  /* 3 magnetic button */
+  .mag { padding: .8rem 1.6rem; border-radius: 99px; border: none; background: var(--accent); color: #fff; font-weight: 600; font-family: inherit; font-size: .95rem; cursor: pointer; transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s; box-shadow: 0 8px 24px var(--accent-soft); }
+  .mag span { display: inline-block; transition: transform .25s cubic-bezier(.16,1,.3,1); pointer-events: none; }
+
+  /* 4 counters */
+  .counters { display: flex; gap: 1.75rem; flex-wrap: wrap; justify-content: center; text-align: center; }
+  .counters b { font-family: "Space Grotesk"; font-size: 2rem; display: block; line-height: 1; }
+  .counters small { font-size: .75rem; color: var(--muted); }
+
+  /* 5 marquee */
+  .marquee { width: 100%; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+  .marquee-track { display: flex; gap: .6rem; width: max-content; animation: scroll 22s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .marquee-track span { padding: .45rem .95rem; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); font-size: .82rem; font-weight: 500; white-space: nowrap; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  /* 6 timeline draw */
+  .tl { position: relative; padding-left: 1.5rem; width: 100%; max-width: 260px; }
+  .tl::before { content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 2px; background: var(--border); }
+  .tl::after { content: ""; position: absolute; left: 5px; top: 4px; width: 2px; height: calc(100% - 8px); background: var(--accent); transform-origin: top; transform: scaleY(0); }
+  .tl.play::after { animation: draw 1.4s cubic-bezier(.65,0,.35,1) forwards; }
+  .tl div { position: relative; padding-bottom: .9rem; opacity: 0; transform: translateX(-8px); }
+  .tl.play div { animation: slidein .5s ease forwards; animation-delay: calc(.3s + var(--i) * .35s); }
+  .tl div::before { content: ""; position: absolute; left: -1.5rem; top: .35rem; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
+  .tl strong { display: block; font-size: .88rem; } .tl small { color: var(--muted); font-size: .75rem; }
+  @keyframes draw { to { transform: scaleY(1); } }
+  @keyframes slidein { to { opacity: 1; transform: none; } }
+
+  /* availability dot */
+  .avail { display: inline-flex; align-items: center; gap: .55rem; padding: .45rem .9rem; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); font-size: .85rem; font-weight: 500; }
+  .avail i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; position: relative; }
+  .avail i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #22c55e; animation: ping 1.6s cubic-bezier(0,0,.2,1) infinite; }
+  @keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+
+  /* reveal for this doc */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: .7rem .6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: .25rem .75rem; }
+
+  .phase { position: relative; }
+  .phase .wk { font-family: "JetBrains Mono"; font-size: .75rem; color: var(--accent); font-weight: 500; }
+  .check { list-style: none; margin: .6rem 0 0 !important; }
+  .check li { display: flex; gap: .55rem; align-items: flex-start; }
+  .check input { margin-top: .35rem; accent-color: var(--accent); flex-shrink: 0; }
+  .check label { cursor: pointer; }
+
+  .callout { border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 10px; padding: 1rem 1.2rem; margin-top: 1.25rem; }
+  .callout p { font-size: .93rem; }
+  .callout strong { color: var(--text); }
+
+  footer { padding: 2.5rem 0 4rem; font-size: .85rem; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    .reveal { opacity: 1; transform: none; }
+    .marquee-track { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Front-end audit · Ashan Wisal portfolio</span>
+    <h1>Portfolio audit and upgrade plan</h1>
+    <p class="lede">Right now the site reads like a CV. It needs to read like an offer to clients. This plan covers the bugs to fix first, the sections that are missing, the design direction, an animation system (with working demos below), and a four-week roadmap.</p>
+    <div class="meta">
+      <span>Audited: <code>client/index.html</code> (1,456 lines, single static page)</span>
+      <span>Date: 29 Nov 2026</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#scores">Scorecard</a>
+    <a href="#bugs">Bugs to fix</a>
+    <a href="#clients">Attract clients</a>
+    <a href="#missing">Missing sections</a>
+    <a href="#design">Design</a>
+    <a href="#animations">Animations</a>
+    <a href="#tech">Tech approach</a>
+    <a href="#quality">SEO, a11y, perf</a>
+    <a href="#roadmap">Roadmap</a>
+  </div>
+</nav>
+
+<main>
+<!-- SCORECARD -->
+<section class="block" id="scores">
+  <div class="wrap">
+    <div class="section-intro reveal">
+      <h2>Scorecard</h2>
+      <p>The site has a solid base: a clean dark theme, a responsive layout, a project modal and a scroll fade-in. The weak spots are trust signals, conversion paths and finish quality.</p>
+    </div>
+    <div class="grid g4 reveal">
+      <div class="card score ok"><span class="label">Visual design</span><span class="num" data-score="6">0<small>/10</small></span><div class="bar"><span data-w="60"></span></div><p>Clean but generic. Looks like many template portfolios.</p></div>
+      <div class="card score mid"><span class="label">Animation</span><span class="num" data-score="4">0<small>/10</small></span><div class="bar"><span data-w="40"></span></div><p>Only one fade-in, applied to whole sections. No hierarchy or delight.</p></div>
+      <div class="card score low"><span class="label">Client conversion</span><span class="num" data-score="2">0<small>/10</small></span><div class="bar"><span data-w="20"></span></div><p>No services, proof, pricing signal, form or booking link.</p></div>
+      <div class="card score low"><span class="label">Polish &amp; correctness</span><span class="num" data-score="3">0<small>/10</small></span><div class="bar"><span data-w="30"></span></div><p>Typos, a broken image, a wrong email link, mismatched content.</p></div>
+      <div class="card score mid"><span class="label">SEO &amp; sharing</span><span class="num" data-score="3">0<small>/10</small></span><div class="bar"><span data-w="30"></span></div><p>No meta description, the OG image points at Replit, no structured data.</p></div>
+      <div class="card score mid"><span class="label">Accessibility</span><span class="num" data-score="4">0<small>/10</small></span><div class="bar"><span data-w="40"></span></div><p>Modal has no keyboard support, menu toggle is a div, images lack alt text.</p></div>
+      <div class="card score mid"><span class="label">Performance</span><span class="num" data-score="6">0<small>/10</small></span><div class="bar"><span data-w="60"></span></div><p>Lightweight HTML, but images are uncompressed PNGs (~900 KB total).</p></div>
+      <div class="card score low"><span class="label">Codebase fit</span><span class="num" data-score="3">0<small>/10</small></span><div class="bar"><span data-w="30"></span></div><p>React, Tailwind and Framer Motion are installed but unused. The site is one static HTML file.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BUGS -->
+<section class="block" id="bugs">
+  <div class="wrap">
+    <div class="section-intro reveal">
+      <h2>Bugs to fix first</h2>
+      <p>A client who spots a typo or a broken image assumes the same carelessness in their own project. Fix these before anything else; they take about an hour.</p>
+    </div>
+    <div class="card reveal">
+      <div class="issue"><span class="pill p-crit">Critical</span><h3>Stratum-X project image is broken</h3><p>The markup requests <code>stratum-x.png</code> but the file is <code>Stratum-X.png</code>. Linux servers are case-sensitive, so the server returns HTML instead of the image (verified).</p><span class="loc">client/index.html:1198, :1220</span></div>
+      <div class="issue"><span class="pill p-crit">Critical</span><h3>Email link goes to a different address</h3><p>The page displays <code>ashanwisal08@gmail.com</code> but the <code>mailto:</code> points to <code>hello@ahsanwisal.com</code>. Clients who click it will email a mailbox that probably doesn't exist. This is the page's main call to action.</p><span class="loc">client/index.html:1309</span></div>
+      <div class="issue"><span class="pill p-crit">Critical</span><h3>Image paths break in production</h3><p><code>/public/images/...</code> only works in the Vite dev server. <code>vite build</code> copies <code>public/</code> to the site root, so the correct path is <code>/images/profile.png</code>. Every image will 404 after deployment.</p><span class="loc">client/index.html:1037, 1164, 1198, 1230, 1188, 1220, 1252</span></div>
+      <div class="issue"><span class="pill p-high">High</span><h3>Typos in project cards</h3><p>"Full Stack Developerrrrrr", "AutyClaud" (the product is AutyCloud), "Laravell" (Laravel), "Nextjs", "Php", and a trailing comma in "Jwt,".</p><span class="loc">client/index.html:1168–1187, 1219</span></div>
+      <div class="issue"><span class="pill p-high">High</span><h3>Card text contradicts modal text</h3><p>The CodeUpScale card says "a developer-focused platform for code collaboration", but the modal describes an agency website. The Stratum-X card lists Next.js while the modal says React. Clients will notice.</p><span class="loc">client/index.html:1205–1219, 1237–1251</span></div>
+      <div class="issue"><span class="pill p-high">High</span><h3>Social share image points to Replit</h3><p><code>og:image</code> is <code>https://replit.com/public/images/opengraph.png</code>. Links shared on LinkedIn or WhatsApp will show no preview or a wrong one. Use an absolute URL on your own domain to <code>/images/opengraph.jpg</code>.</p><span class="loc">client/index.html:14, 19</span></div>
+      <div class="issue"><span class="pill p-med">Medium</span><h3>Modal can't be closed with the keyboard</h3><p>The modal has no Escape key handler, no focus trap, no <code>role="dialog"</code> or <code>aria-modal</code>, and focus doesn't return to the button that opened it. Toggling <code>display: none</code> also cancels the fade transition, so the modal just pops in.</p><span class="loc">client/index.html:1263–1389</span></div>
+      <div class="issue"><span class="pill p-med">Medium</span><h3>Mobile menu toggle is a <code>&lt;div&gt;</code></h3><p>It can't be reached with Tab and screen readers don't announce it. Use a <code>&lt;button aria-expanded aria-controls&gt;</code>.</p><span class="loc">client/index.html:1004</span></div>
+      <div class="issue"><span class="pill p-med">Medium</span><h3>No favicon, meta description, or external-link handling</h3><p>The favicon file exists but isn't linked. GitHub and LinkedIn links open in the same tab, so the visitor leaves your site.</p><span class="loc">client/index.html:4–23, 1313, 1322</span></div>
+      <div class="issue"><span class="pill p-low">Low</span><h3>Small finish issues</h3><p>Footer says © 2025. Every section is forced to <code>min-height: 100vh</code>, which leaves big empty gaps around short sections like About. There's no active-link highlight in the nav, and the scroll handler writes inline styles on every scroll event.</p><span class="loc">client/index.html:99–105, 1336, 1444</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section class="block" id="clients">
+  <div class="wrap">
+    <div class="section-intro reveal">
+      <h2>How to attract clients</h2>
+      <p>Clients don't hire a list of skills. They hire someone who has clearly solved their kind of problem before. Every section should answer one of three questions: <strong>Can you do it? Have you done it before? Is it easy to start?</strong></p>
+    </div>
+
+    <h3 class="reveal" style="margin-bottom:.75rem">1. Rewrite the hero around outcomes</h3>
+    <div class="compare reveal">
+      <div class="card before"><span class="tag">Now</span><p class="quote">"Hi, I'm Ashan Wisal. 2 Years of Experience | Building modern web apps."</p><p style="margin-top:.6rem;font-size:.88rem">This is about you, not the client. "2 years" invites a lowball offer, and "modern web apps" could describe anyone.</p></div>
+      <div class="card after"><span class="tag">Proposed</span><p class="quote">"I build fast, reliable SaaS dashboards and booking platforms for startups, from Figma to production."</p><p style="margin-top:.6rem;font-size:.88rem">Names a niche, a client type and the scope. Follow it with one proof line: <em>"Shipped products for clients in the US, UK, Australia and UAE."</em> Your current projects support that claim.</p></div>
+    </div>
+
+    <div class="grid g3 reveal" style="margin-top:1.5rem">
+      <div class="card"><h3>2. Pick a niche</h3><p>Your projects already point to one: <strong>admin dashboards, CRMs and operations panels</strong> (AutyCloud and Stratum-X). Lead with that. A specialist can charge more than a generalist.</p></div>
+      <div class="card"><h3>3. Show results, not features</h3><p>Change "built an admin panel" to "cut booking time from 10 minutes to 2" or "used by 40+ rental fleets". Ask past clients for one number per project. Approximate numbers are fine if they're honest.</p></div>
+      <div class="card"><h3>4. Make the first step easy</h3><p>Put a "Book a 15-min call" button (Calendly or Cal.com) in the hero, the nav and the footer. Add a short form too, because some clients won't write an email from scratch.</p></div>
+      <div class="card"><h3>5. Lead with trust signals</h3><p>Show client logos, a defence-contractor client (Cervello Global, if you're allowed to name them), the countries you've delivered to, and a GitHub contribution graph. Put them right under the hero.</p></div>
+      <div class="card"><h3>6. Show availability</h3><p>A pulsing "Available for projects, January 2027" badge creates mild urgency and answers the first question a client has. <span class="avail" style="margin-top:.6rem"><i></i>Available for new projects</span></p></div>
+      <div class="card"><h3>7. Drive traffic to the site</h3><p>A portfolio doesn't bring visitors on its own. Link it from LinkedIn, GitHub, Upwork or Fiverr, and every proposal. Post each case study on LinkedIn as a short story with a GIF.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- MISSING -->
+<section class="block" id="missing">
+  <div class="wrap">
+    <div class="section-intro reveal">
+      <h2>Missing sections and recommended page order</h2>
+      <p>The proposed order follows a sales funnel: hook, trust, offer, proof, process, action. Items marked <span class="pill p-crit">New</span> don't exist yet.</p>
+    </div>
+    <div class="flow reveal">
+      <div class="flow-item"><div><strong>Hero</strong><span class="d">Outcome headline, availability badge, two calls to action (Book a call / See work), photo with a subtle animated gradient behind it.</span></div><span class="pill p-high">Rework</span></div>
+      <div class="flow-item"><div><strong>Trust strip</strong><span class="d">Client logos plus the countries delivered to. One quiet row directly under the hero.</span></div><span class="pill p-crit">New</span></div>
+      <div class="flow-item"><div><strong>Services</strong><span class="d">Three or four cards: SaaS dashboards, Business websites, Frontend from Figma, Maintenance and speed fixes. Each lists deliverables and a "from $X" or typical timeline.</span></div><span class="pill p-crit">New</span></div>
+      <div class="flow-item"><div><strong>Selected work as case studies</strong><span class="d">Replace the modals with a case study per project: Challenge, What I built, Result, Stack, plus 3–4 screenshots or a 10-second screen recording.</span></div><span class="pill p-high">Rework</span></div>
+      <div class="flow-item"><div><strong>Stats band</strong><span class="d">Animated counters, for example: 10+ projects shipped · 4 countries · 2+ years · 100% remote-ready.</span></div><span class="pill p-crit">New</span></div>
+      <div class="flow-item"><div><strong>Process</strong><span class="d">Four steps: Discovery call, Proposal and timeline, Build with weekly demos, Launch and support. This reduces a client's fear of hiring a freelancer.</span></div><span class="pill p-crit">New</span></div>
+      <div class="flow-item"><div><strong>Testimonials</strong><span class="d">Two or three short quotes with name, role, company and photo. Ask your CodeUpScale lead and past clients; a LinkedIn recommendation works too.</span></div><span class="pill p-crit">New</span></div>
+      <div class="flow-item"><div><strong>Experience and skills</strong><span class="d">Merge them into one compact section: timeline on the left, skill logos (not text chips) on the right. Clients care less about this than recruiters do.</span></div><span class="pill p-med">Merge</span></div>
+      <div class="flow-item"><div><strong>About</strong><span class="d">Shorter and more human: a photo, where you work from, time-zone overlap with US and EU clients, and how you communicate.</span></div><span class="pill p-med">Rewrite</span></div>
+      <div class="flow-item"><div><strong>FAQ</strong><span class="d">Pricing model, timelines, time zone, ownership of code, post-launch support. Each answer removes an objection.</span></div><span class="pill p-crit">New</span></div>
+      <div class="flow-item"><div><strong>Contact</strong><span class="d">Form (name, email, budget range, project type, message) plus a Calendly button, email, WhatsApp, LinkedIn and a résumé PDF download.</span></div><span class="pill p-high">Rework</span></div>
+      <div class="flow-item"><div><strong>Footer</strong><span class="d">A repeated call to action ("Have a project in mind?"), social links, current year, and the local time in Lahore.</span></div><span class="pill p-med">Rework</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN -->
+<section class="block" id="design">
+  <div class="wrap">
+    <div class="section-intro reveal">
+      <h2>Design direction</h2>
+      <p>Keep the dark theme, since it suits a developer, but give it a recognisable identity. Right now it's Inter on #0f0f0f with a default Tailwind blue, which is the most common portfolio look there is.</p>
+    </div>
+    <div class="grid g2 reveal">
+      <div class="card"><h3>Typography</h3><ul><li>Pair a characterful display face for headings (Space Grotesk, Clash Display or General Sans) with Inter for body text.</li><li>Use a much bigger hero heading: <code>clamp(2.75rem, 7vw, 5.5rem)</code> with tight letter-spacing.</li><li>Use a mono font for small labels such as dates and stack tags. It signals "developer" subtly.</li></ul></div>
+      <div class="card"><h3>Colour</h3><ul><li>Move from generic blue to an ownable accent, for example electric lime <code>#c6f432</code>, violet <code>#8b5cf6</code> or amber. Use it sparingly: buttons, one word in the headline, active states.</li><li>Add a light theme with a toggle. Many clients browse during the day on bright screens.</li><li>Add a subtle grain texture or a faint grid in the hero for depth.</li></ul></div>
+      <div class="card"><h3>Layout</h3><ul><li>Use a <strong>bento grid</strong> for projects: one large featured card and two smaller ones, instead of three equal cards.</li><li>Drop the <code>min-height: 100vh</code> on sections and let content set the height. Use consistent vertical rhythm (for example 6rem on desktop, 4rem on mobile).</li><li>Add a sticky mobile call to action ("Book a call") at the bottom of the screen.</li></ul></div>
+      <div class="card"><h3>Imagery</h3><ul><li>Show project screenshots inside a browser or device frame, and add a looping 5–10 s muted video on hover.</li><li>Use a profile photo with a clean or cut-out background and a soft brand-colour glow.</li><li>Replace skill text chips with SVG logos (from simpleicons.org) in a marquee.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ANIMATIONS -->
+<section class="block" id="animations">
+  <div class="wrap">
+    <div class="section-intro reveal">
+      <h2>Animation plan, with live demos</h2>
+      <p>Motion should guide attention, not show off. Use one easing curve everywhere (<code>cubic-bezier(.16,1,.3,1)</code>), keep durations between 0.3 and 0.9 s, animate only <code>transform</code> and <code>opacity</code>, and switch everything off under <code>prefers-reduced-motion</code>. The demos below are working examples; hover over them or press Replay.</p>
+    </div>
+
+    <div class="grid g3 reveal">
+      <div class="demo">
+        <div class="demo-stage"><button class="replay" data-replay="stagger">Replay</button>
+          <div class="stagger" id="stagger" aria-label="I build dashboards that ship.">
+            <span class="w"><span style="--i:0">I</span></span> <span class="w"><span style="--i:1">build</span></span><br><span class="w"><span style="--i:2" class="accent">dashboards</span></span><br><span class="w"><span style="--i:3">that</span></span> <span class="w"><span style="--i:4">ship.</span></span>
+          </div>
+        </div>
+        <div class="demo-body"><h3>1 · Hero headline reveal</h3><p>Words slide up from a mask, 70 ms apart. Follow with the subtitle, then the buttons, then the photo scaling in from 0.95.</p><p class="where">Where: Hero, on page load</p></div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-stage"><div class="spot" id="spot"><strong>AutyCloud</strong><small>Car rental CRM · Next.js · Laravel</small></div></div>
+        <div class="demo-body"><h3>2 · Spotlight and tilt project cards</h3><p>A radial glow follows the cursor and the card tilts up to 6°. This makes project cards feel interactive and invites a click.</p><p class="where">Where: Projects, Services cards</p></div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-stage"><button class="mag" id="mag"><span>Book a call →</span></button></div>
+        <div class="demo-body"><h3>3 · Magnetic call-to-action button</h3><p>The button drifts toward the cursor. Use it only on the primary call to action so it stays special.</p><p class="where">Where: Hero, Contact</p></div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-stage"><button class="replay" data-replay="count">Replay</button>
+          <div class="counters"><div><b data-count="12">0</b><small>Projects</small></div><div><b data-count="4">0</b><small>Countries</small></div><div><b data-count="100" data-suffix="%">0</b><small>Remote</small></div></div>
+        </div>
+        <div class="demo-body"><h3>4 · Counting stats</h3><p>Numbers count up with an ease-out curve when they scroll into view, then stay put. Good for a stats band.</p><p class="where">Where: Stats band under the work section</p></div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-stage"><div class="marquee"><div class="marquee-track">
+          <span>React</span><span>Next.js</span><span>TypeScript</span><span>NestJS</span><span>Node.js</span><span>MongoDB</span><span>MySQL</span><span>Tailwind</span><span>Laravel</span><span>Vercel</span>
+          <span>React</span><span>Next.js</span><span>TypeScript</span><span>NestJS</span><span>Node.js</span><span>MongoDB</span><span>MySQL</span><span>Tailwind</span><span>Laravel</span><span>Vercel</span>
+        </div></div></div>
+        <div class="demo-body"><h3>5 · Tech stack marquee</h3><p>Shows the stack in one line instead of four chip groups, and pauses on hover. Use SVG logos in the real build.</p><p class="where">Where: Trust strip or Skills</p></div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-stage"><button class="replay" data-replay="tl">Replay</button>
+          <div class="tl" id="tl"><div style="--i:0"><strong>CodeUpScale</strong><small>Full Stack · 2024 – now</small></div><div style="--i:1"><strong>4 Dot Solutions</strong><small>Frontend Intern · 2023 – 24</small></div></div>
+        </div>
+        <div class="demo-body"><h3>6 · Self-drawing timeline</h3><p>The timeline line grows as you scroll and each role slides in after it. Use scroll-linked motion for this in the real build.</p><p class="where">Where: Experience</p></div>
+      </div>
+    </div>
+
+    <div class="table-wrap reveal" style="margin-top:2rem">
+      <table>
+        <thead><tr><th>Animation</th><th>Trigger</th><th>Spec</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td>Section children stagger</td><td>Scroll into view</td><td>Animate each heading, paragraph and card, not the whole section. Rise 24 px with 60–80 ms stagger, once.</td><td><span class="pill p-crit">Must</span></td></tr>
+          <tr><td>Hero intro sequence</td><td>Page load</td><td>Headline words, then subtitle, then buttons, then photo. Finishes within 1.2 s.</td><td><span class="pill p-crit">Must</span></td></tr>
+          <tr><td>Modal or case-study open</td><td>Click</td><td>Scale from 0.96 and fade in; overlay blur fades in over 250 ms. Shared-element transition from the card image if you use Framer Motion.</td><td><span class="pill p-crit">Must</span></td></tr>
+          <tr><td>Scroll progress bar</td><td>Scroll</td><td>Thin accent bar at the top (as on this page).</td><td><span class="pill p-high">Should</span></td></tr>
+          <tr><td>Nav active indicator</td><td>Scroll</td><td>A pill slides under the current section's link.</td><td><span class="pill p-high">Should</span></td></tr>
+          <tr><td>Card spotlight and tilt</td><td>Hover</td><td>Demo 2. Desktop pointer devices only.</td><td><span class="pill p-high">Should</span></td></tr>
+          <tr><td>Counters, marquee, timeline</td><td>Scroll or continuous</td><td>Demos 4–6.</td><td><span class="pill p-high">Should</span></td></tr>
+          <tr><td>Smooth scroll</td><td>Global</td><td>Lenis for inertial scrolling. Turn it off for reduced motion.</td><td><span class="pill p-med">Nice</span></td></tr>
+          <tr><td>Magnetic button, cursor glow</td><td>Hover</td><td>Primary call to action only. Skip it on touch devices.</td><td><span class="pill p-med">Nice</span></td></tr>
+          <tr><td>Page-load preloader</td><td>—</td><td><strong>Skip it.</strong> It delays content and hurts conversion.</td><td><span class="pill p-low">Avoid</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- TECH -->
+<section class="block" id="tech">
+  <div class="wrap">
+    <div class="section-intro reveal">
+      <h2>Technical approach</h2>
+      <p>The repo already contains React 19, Tailwind 4, shadcn/ui and <strong>Framer Motion 12</strong>, but <code>index.html</code> never mounts the React app (there's no <code>#root</code> element and no script tag). You're carrying a full stack and using none of it.</p>
+    </div>
+    <div class="grid g2 reveal">
+      <div class="card" style="border-color:var(--accent)"><span class="pill p-low" style="display:inline-block;margin-bottom:.6rem">Recommended</span><h3>Option A: move to the React setup already installed</h3><ul><li>Split the page into components: <code>Hero</code>, <code>Services</code>, <code>ProjectCard</code>, <code>CaseStudy</code>, <code>Contact</code>.</li><li>Keep projects in a typed data file (<code>projects.ts</code>) so the card and modal can't contradict each other again.</li><li>Use Framer Motion's <code>whileInView</code>, <code>staggerChildren</code>, <code>useScroll</code> and <code>layoutId</code> for every animation in the table.</li><li>Use a route per case study (wouter is installed) for shareable links and better SEO.</li></ul></div>
+      <div class="card"><h3>Option B: keep the static HTML and add GSAP</h3><ul><li>Fastest path: add GSAP and ScrollTrigger from a CDN and extend the existing IntersectionObserver.</li><li>The downside: content stays hard-coded in a 1,400-line file, and every new project means copying HTML.</li><li>Choose this only if you need a launch within a few days.</li></ul></div>
+    </div>
+    <pre><code>// Option A — reusable scroll-reveal with Framer Motion
+const container = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
+const item = {
+  hidden: { opacity: 0, y: 24 },
+  show:   { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
+};
+
+export function Reveal({ children }: { children: React.ReactNode }) {
+  return (
+    &lt;motion.div variants={container} initial="hidden"
+      whileInView="show" viewport={{ once: true, amount: 0.2 }}&gt;
+      {React.Children.map(children, c =&gt; &lt;motion.div variants={item}&gt;{c}&lt;/motion.div&gt;)}
+    &lt;/motion.div&gt;
+  );
+}
+// Wrap the app in &lt;MotionConfig reducedMotion="user"&gt; to respect OS settings.</code></pre>
+    <div class="callout reveal"><p><strong>Also clean up the server side.</strong> A portfolio doesn't need Express, Passport, Postgres or Drizzle. Deploy the Vite build as a static site on Vercel or Netlify (free, global CDN). For the contact form, use Formspree or Resend instead of running your own server.</p></div>
+  </div>
+</section>
+
+<!-- QUALITY -->
+<section class="block" id="quality">
+  <div class="wrap">
+    <div class="section-intro reveal">
+      <h2>SEO, accessibility and performance</h2>
+      <p>Targets: Lighthouse 95+ in all four categories, LCP under 2 s on 4G, and no layout shift.</p>
+    </div>
+    <div class="grid g3 reveal">
+      <div class="card"><h3>SEO</h3><ul><li>Buy a custom domain (for example <code>ashanwisal.dev</code>). A replit.app subdomain looks temporary.</li><li>Add a meta description, canonical URL, absolute OG and Twitter image URLs, and <code>&lt;link rel="icon"&gt;</code>.</li><li>Add JSON-LD <code>Person</code> and <code>ProfessionalService</code> structured data.</li><li>Use a title like "Ashan Wisal · Full-Stack Developer for SaaS &amp; Dashboards".</li><li>Submit to Google Search Console and add a sitemap.xml.</li></ul></div>
+      <div class="card"><h3>Accessibility</h3><ul><li>Modal: Escape to close, focus trap, return focus, <code>role="dialog"</code>.</li><li>Menu: <code>&lt;button&gt;</code> with <code>aria-expanded</code>.</li><li>Give every project image meaningful alt text.</li><li>Add visible <code>:focus-visible</code> rings and a skip link.</li><li>Respect <code>prefers-reduced-motion</code>.</li><li>Check muted text contrast (#9ca3af on #1a1a1a is borderline for small text).</li></ul></div>
+      <div class="card"><h3>Performance</h3><ul><li>Convert PNGs to WebP or AVIF. <code>codeupscale.png</code> alone is 490 KB at 1898 px wide.</li><li>Serve responsive images with <code>srcset</code>, plus <code>loading="lazy"</code> and <code>width</code>/<code>height</code> on everything below the hero.</li><li>Preload the hero photo and the display font.</li><li>Throttle scroll handlers, or use IntersectionObserver and CSS classes.</li><li>Add privacy-friendly analytics (Plausible or Umami) to see which projects get clicks.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="block" id="roadmap">
+  <div class="wrap">
+    <div class="section-intro reveal">
+      <h2>Four-week roadmap</h2>
+      <p>Tick items off as you go. The checkboxes are only for this page view and aren't saved.</p>
+    </div>
+    <div class="grid g2 reveal">
+      <div class="card phase"><span class="wk">WEEK 1 · FIX &amp; FOUNDATION</span><h3>Make what exists correct</h3>
+        <ul class="check">
+          <li><input type="checkbox" id="c1"><label for="c1">Fix the Stratum-X image case and all <code>/public/</code> paths</label></li>
+          <li><input type="checkbox" id="c2"><label for="c2">Fix the mailto address, typos, and card/modal mismatches</label></li>
+          <li><input type="checkbox" id="c3"><label for="c3">Add OG image, meta description, favicon</label></li>
+          <li><input type="checkbox" id="c4"><label for="c4">Compress images to WebP</label></li>
+          <li><input type="checkbox" id="c5"><label for="c5">Decide on Option A or B and scaffold the components</label></li>
+        </ul></div>
+      <div class="card phase"><span class="wk">WEEK 2 · CONTENT</span><h3>Write for clients</h3>
+        <ul class="check">
+          <li><input type="checkbox" id="c6"><label for="c6">New hero headline, subline and availability badge</label></li>
+          <li><input type="checkbox" id="c7"><label for="c7">Services section with deliverables</label></li>
+          <li><input type="checkbox" id="c8"><label for="c8">Three case studies (challenge, build, result)</label></li>
+          <li><input type="checkbox" id="c9"><label for="c9">Collect 2–3 testimonials and client logos</label></li>
+          <li><input type="checkbox" id="c10"><label for="c10">Write the Process and FAQ sections</label></li>
+        </ul></div>
+      <div class="card phase"><span class="wk">WEEK 3 · DESIGN &amp; MOTION</span><h3>Make it memorable</h3>
+        <ul class="check">
+          <li><input type="checkbox" id="c11"><label for="c11">New type pairing, accent colour, light/dark toggle</label></li>
+          <li><input type="checkbox" id="c12"><label for="c12">Bento project grid with device frames</label></li>
+          <li><input type="checkbox" id="c13"><label for="c13">Must-have animations: stagger, hero sequence, modal</label></li>
+          <li><input type="checkbox" id="c14"><label for="c14">Should-have animations: spotlight, counters, marquee, timeline</label></li>
+          <li><input type="checkbox" id="c15"><label for="c15">Reduced-motion pass and mobile pass</label></li>
+        </ul></div>
+      <div class="card phase"><span class="wk">WEEK 4 · LAUNCH &amp; DISTRIBUTE</span><h3>Get it in front of clients</h3>
+        <ul class="check">
+          <li><input type="checkbox" id="c16"><label for="c16">Contact form (Formspree or Resend) and Calendly</label></li>
+          <li><input type="checkbox" id="c17"><label for="c17">Custom domain, deploy to Vercel, Search Console</label></li>
+          <li><input type="checkbox" id="c18"><label for="c18">Lighthouse 95+ and a keyboard-only test</label></li>
+          <li><input type="checkbox" id="c19"><label for="c19">Analytics installed</label></li>
+          <li><input type="checkbox" id="c20"><label for="c20">Update LinkedIn, GitHub and Upwork profiles; post one case study per week</label></li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Portfolio audit plan · prepared 29 Nov 2026 · All line references point to <code>client/index.html</code> at commit e3d66eb.</div></footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Scroll progress + active TOC link
+  const bar = document.getElementById('progress');
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const sections = links.map(a => document.querySelector(a.getAttribute('href')));
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const h = document.documentElement;
+      bar.style.transform = `scaleX(${h.scrollTop / (h.scrollHeight - h.clientHeight || 1)})`;
+      let idx = -1;
+      sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 120) idx = i; });
+      links.forEach((a, i) => a.classList.toggle('active', i === idx));
+      ticking = false;
+    });
+  }, { passive: true });
+
+  // Count-up helper
+  const countUp = (el, target, suffix = '', dur = 1400) => {
+    if (reduce) { el.textContent = target + suffix; return; }
+    const t0 = performance.now();
+    const step = t => {
+      const p = Math.min((t - t0) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const runCounters = () => document.querySelectorAll('[data-count]').forEach(el => countUp(el, +el.dataset.count, el.dataset.suffix || ''));
+  const runScores = () => {
+    document.querySelectorAll('[data-score]').forEach(el => {
+      const small = el.querySelector('small').outerHTML;
+      const target = +el.dataset.score;
+      if (reduce) { el.innerHTML = target + small; return; }
+      const t0 = performance.now();
+      const step = t => { const p = Math.min((t - t0) / 1100, 1); el.innerHTML = Math.round(target * (1 - Math.pow(1 - p, 3))) + small; if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+    document.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%');
+  };
+  const replay = (el) => { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); };
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const t = e.target;
+      t.classList.add('in');
+      if (t.querySelector('[data-score]')) runScores();
+      if (t.querySelector('#stagger')) replay(document.getElementById('stagger'));
+      if (t.querySelector('#tl')) replay(document.getElementById('tl'));
+      if (t.querySelector('[data-count]')) runCounters();
+      io.unobserve(t);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  document.querySelectorAll('[data-replay]').forEach(btn => btn.addEventListener('click', () => {
+    const k = btn.dataset.replay;
+    if (k === 'stagger') replay(document.getElementById('stagger'));
+    if (k === 'tl') replay(document.getElementById('tl'));
+    if (k === 'count') runCounters();
+  }));
+
+  const finePointer = matchMedia('(pointer: fine)').matches;
+
+  // Spotlight + tilt
+  const spot = document.getElementById('spot');
+  if (finePointer && !reduce) {
+    spot.addEventListener('pointermove', e => {
+      const r = spot.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      spot.style.setProperty('--x', x + 'px'); spot.style.setProperty('--y', y + 'px');
+      const rx = ((y / r.height) - .5) * -12, ry = ((x / r.width) - .5) * 12;
+      spot.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    spot.addEventListener('pointerleave', () => spot.style.transform = '');
+  }
+
+  // Magnetic button
+  const mag = document.getElementById('mag');
+  if (finePointer && !reduce) {
+    const stage = mag.parentElement;
+    stage.addEventListener('pointermove', e => {
+      const r = mag.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) < 140) {
+        mag.style.transform = `translate(${dx * .3}px, ${dy * .3}px)`;
+        mag.firstElementChild.style.transform = `translate(${dx * .12}px, ${dy * .12}px)`;
+      } else { mag.style.transform = ''; mag.firstElementChild.style.transform = ''; }
+    });
+    stage.addEventListener('pointerleave', () => { mag.style.transform = ''; mag.firstElementChild.style.transform = ''; });
+  }
+})();
+</script>
+</body>
+</html>
